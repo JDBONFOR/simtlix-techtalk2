@@ -3,24 +3,43 @@ import SwiftUI
 
 final class HeroDetailViewModel: ObservableObject {
     @Published var hero: Hero?
-    @Published var showLoading: Bool = true
+    @Published var state: StateType = .loading
     
     private var client = NetworkingProvider.shared
     var id: Int = 0
     
+    init(_ id: Int) {
+        self.id = id
+    }
+    
     func getHeroDetail() {
-        guard let url = Utils.getResource(resourceType: .hero(id: id)) else {
-            print("Resource error")
-            return
+        client.fetchData(.hero(.hero(id: id))) { [weak self] (result: Hero?, error) in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: {
+                guard let self = self else { return }
+                
+                if let error = error {
+                    print(error)
+                    self.state = .error
+                } else if let result = result {
+                    self.hero = result
+                    self.state = .success
+                }
+            })
         }
-        
-        client.fetchData(url: url) { (result: Hero?, error) in
-            self.showLoading = false
-            if let error = error {
-                print(error)
-            } else if let result = result {
-                self.hero = result
-            }
+    }
+    
+    var redactedReason: RedactionReasons {
+        return state == .loading ? .placeholder : []
+    }
+    
+    var heroModel: Hero? {
+        switch state {
+        case .loading:
+            return Hero.empty
+        case .success:
+            return hero
+        case .error:
+            return nil
         }
     }
 }

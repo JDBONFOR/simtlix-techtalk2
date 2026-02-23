@@ -2,22 +2,11 @@ import SwiftUI
 import SDWebImageSwiftUI
 
 struct HeroDetailView: View {
-    @ObservedObject var viewModel: HeroDetailViewModel = HeroDetailViewModel()
-    
-    init(_ id: Int) {
-        viewModel.id = id
-    }
+    @StateObject var viewModel: HeroDetailViewModel
     
     var body: some View {
-        
         ZStack(alignment: .center) {
-         
-            if viewModel.showLoading {
-                
-               LoaderView()
-                
-            } else if let hero = viewModel.hero {
-                
+          if let hero = viewModel.heroModel {
                 List {
                     Section(header: Text("Mugshot")) {
                         HStack {
@@ -44,6 +33,10 @@ struct HeroDetailView: View {
                     }
                     
                     Section(header: Text("Work info")) {
+                        Text("Fullname: \(hero.biography.fullname)")
+                            .font(.footnote)
+                            .foregroundColor(.gray)
+                        
                         Text("Occupation: \(hero.work.occupation)")
                             .font(.footnote)
                             .foregroundColor(.gray)
@@ -57,7 +50,7 @@ struct HeroDetailView: View {
                 }
                 .listStyle(GroupedListStyle())
                 .navigationTitle(hero.name)
-                
+                .redacted(reason: viewModel.redactedReason)
             }
         }
         .onAppear {

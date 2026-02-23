@@ -8,6 +8,10 @@ struct HeroListModel: Codable {
     enum CodingKeys: String, CodingKey {
         case id, name, images
     }
+    
+    static let empty: HeroListModel = {
+        HeroListModel(id: 1, name: "", images: HeroListImage(sm: ""))
+    }()
 }
 
 struct HeroListImage: Codable {

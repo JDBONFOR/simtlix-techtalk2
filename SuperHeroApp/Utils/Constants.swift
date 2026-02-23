@@ -1,15 +1,14 @@
 import Foundation
 
 public class Constants {
-    static let EndpointDictionary = "Endpoints"
-    static let EndpointExtension = "plist"
-    
-    static let baseUrl = "https://akabab.github.io/superhero-api"
-    
-    struct EndpointKeys {
-        static let url = "url"
 
-        static let heroes = "heroes"
-        static let hero = "hero"
+    struct Server {
+        static let baseUrl = "https://akabab.github.io/superhero-api"
+        static let apiV1 = "/api"
+        
+        struct Path {
+            static let heroes = "\(apiV1)/all.json"
+            static let hero = "\(apiV1)/id"
+        }
     }
 }

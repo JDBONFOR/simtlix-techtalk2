@@ -2,24 +2,26 @@ import SwiftUI
 
 struct HeroesListView: View {
     
-    @ObservedObject var viewModel = HeroesViewModel()
+    @StateObject var viewModel = HeroesViewModel()
     @State var darkMode: Bool = false
     
     var body: some View {
         ZStack(alignment: .center) {
-            if viewModel.showLoading {
-                LoaderView()
-            } else {
+            switch viewModel.state {
+//            case .loading:
+//                ProgressView()
+            case .success, .loading:
                 NavigationView {
                     List {
-                        ForEach(viewModel.heroes, id: \.id) { hero in
+                        ForEach(viewModel.heroList, id: \.id) { hero in
                             NavigationLink(
-                                destination: HeroDetailView(hero.id),
+                                destination: HeroDetailView(viewModel: HeroDetailViewModel(hero.id)),
                                 label: {
                                     HeroListCellView(hero: hero)
                                 })
                         }
                     }
+                    .redacted(reason: viewModel.redactedReason)
                     .navigationBarTitle("Characters", displayMode: .automatic)
                     .navigationBarItems(trailing:
                         Button(action: {
@@ -30,6 +32,8 @@ struct HeroesListView: View {
                     )
                 }
                 .navigationViewStyle(StackNavigationViewStyle())
+            case .error:
+                EmptyView()
             }
         }
         .preferredColorScheme(darkMode ? .dark : .light)
